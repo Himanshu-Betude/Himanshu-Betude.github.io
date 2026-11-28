@@ -1,0 +1,26 @@
+---
+// Local preview only: empty slots showing which kinds of media a project can hold.
+import Placeholder from './Placeholder.astro';
+---
+<section class="media-group">
+  <Placeholder label="Media slots">
+    Add any of these to the project's <code>media</code> list (see docs/CONTENT_GUIDE.md):
+    <ul class="slots">
+      <li>CAD render (<code>kind: render</code>)</li>
+      <li>Exploded view (<code>kind: exploded</code>)</li>
+      <li>MATLAB plot (<code>kind: plot</code>)</li>
+      <li>Simulation clip (<code>type: video</code>)</li>
+      <li>Interactive 3D model, optional (<code>type: model</code>)</li>
+    </ul>
+  </Placeholder>
+</section>
+
+<style>
+  .media-group {
+    margin-top: 2.5rem;
+  }
+  .slots {
+    margin: 0.5rem 0 0;
+    padding-left: 1.25rem;
+  }
+</style>

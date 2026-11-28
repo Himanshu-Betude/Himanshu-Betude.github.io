@@ -1,0 +1,70 @@
+---
+// Groups a project's media by kind so renders, exploded views, plots,
+// simulation clips and 3D models each get their own labelled section.
+import MediaItem from './MediaItem.astro';
+
+interface Props {
+  media: any[];
+}
+const { media } = Astro.props;
+
+const groups = [
+  { kind: 'render', title: 'CAD renders' },
+  { kind: 'exploded', title: 'Exploded views' },
+  { kind: 'diagram', title: 'Diagrams' },
+  { kind: 'plot', title: 'Plots and analysis' },
+  { kind: 'simulation', title: 'Simulation' },
+  { kind: 'model', title: 'Interactive 3D' },
+  { kind: 'photo', title: 'Photos' },
+]
+  .map((g) => ({ ...g, items: media.filter((m) => m.kind === g.kind) }))
+  .filter((g) => g.items.length > 0);
+---
+{groups.map((g) => (
+  <section class="media-group" aria-labelledby={`media-${g.kind}`}>
+    <h2 id={`media-${g.kind}`}>{g.title}</h2>
+    <div class:list={[{ 'media-grid': g.items.length > 1, 'renders': g.kind === 'render' }]}>
+      {g.items.map((item) => <MediaItem item={item} />)}
+    </div>
+  </section>
+))}
+
+<style>
+  .media-group {
+    margin-top: 3.5rem;
+    scroll-margin-top: 2rem;
+  }
+  .media-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1.25rem;
+  }
+  :global(.media) {
+    margin: 0;
+  }
+  :global(.media .frame) {
+    display: block;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface-2);
+  }
+  :global(.media img),
+  :global(.media video) {
+    width: 100%;
+  }
+  :global(.media figcaption) {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-top: 0.5rem;
+  }
+  .renders :global(img) {
+    aspect-ratio: 10 / 7;
+    object-fit: contain;
+  }
+  @media (min-width: 60rem) {
+    .renders.media-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

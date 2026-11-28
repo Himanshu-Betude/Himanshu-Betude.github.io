@@ -1,0 +1,29 @@
+---
+// Responsive, optimised still image (render, exploded view, plot, photo, diagram).
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+  eager?: boolean;
+}
+const { src, alt, caption, eager = false } = Astro.props;
+
+// A larger copy for "open full size", useful for detailed plots and drawings.
+const full = await getImage({ src, width: Math.min(src.width, 2400) });
+---
+<figure class="media">
+  <a href={full.src} class="frame" aria-label={`Open full size: ${alt}`}>
+    <Image
+      src={src}
+      alt={alt}
+      widths={[480, 800, 1200, 1600].filter((w) => w <= src.width).concat(src.width < 480 ? [src.width] : [])}
+      sizes="(max-width: 72rem) 100vw, 72rem"
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : 'auto'}
+    />
+  </a>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

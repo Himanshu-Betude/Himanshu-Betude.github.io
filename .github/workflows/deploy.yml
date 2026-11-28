@@ -1,0 +1,51 @@
+# Publishes the site to GitHub Pages.
+#
+# It runs ONLY when you start it by hand (Actions tab -> "Deploy to GitHub
+# Pages" -> "Run workflow"). Pushing code does not publish anything.
+# The build must pass every check in scripts/verify-build.mjs first.
+#
+# When you connect hbetude.com, set the repository variable SITE_URL to
+# https://hbetude.com.
+name: Deploy to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      SITE_URL: ${{ vars.SITE_URL || 'https://himanshu-betude.github.io' }}
+      BASE_PATH: ${{ vars.BASE_PATH || '/' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+        env:
+          PRIVATE_CHECKS: ${{ secrets.PRIVATE_CHECKS }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

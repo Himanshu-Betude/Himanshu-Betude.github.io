@@ -1,0 +1,30 @@
+---
+// Simulation or test clip. Nothing downloads until the visitor presses play.
+import { url } from '../lib/site';
+
+interface Props {
+  src: string;
+  poster?: string;
+  alt: string;
+  caption?: string;
+  loop?: boolean;
+}
+const { src, poster, alt, caption, loop = true } = Astro.props;
+---
+<figure class="media">
+  <div class="frame">
+    <video
+      controls
+      muted
+      playsinline
+      preload={poster ? 'none' : 'metadata'}
+      loop={loop}
+      poster={poster ? url(poster) : undefined}
+      aria-label={alt}
+    >
+      <source src={url(src)} type="video/mp4" />
+      <p>{alt}</p>
+    </video>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

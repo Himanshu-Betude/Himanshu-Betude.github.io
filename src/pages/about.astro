@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Contact from '../components/Contact.astro';
+import Placeholder from '../components/Placeholder.astro';
+import { getCollection, render } from 'astro:content';
+import { site, url, isVisible } from '../lib/site';
+
+const [about] = await getCollection('about', isVisible);
+const Content = about ? (await render(about)).Content : null;
+---
+<BaseLayout title="About" description={`About ${site.name}.`}>
+  <section class="section">
+    <div class="container about">
+      <div>
+        <h1>About</h1>
+        <p class="muted">{site.headline} · {site.location}</p>
+        <div class="prose">
+          {Content ? <Content /> : (
+            <Placeholder label="About text">Write your story in <code>src/content/about/about.md</code>.</Placeholder>
+          )}
+        </div>
+        {site.cvPath ? (
+          <p><a class="button" href={url(site.cvPath)} download>Download CV (PDF)</a></p>
+        ) : (
+          <Placeholder label="CV download">
+            Optional: put a PDF at <code>public/cv/</code> and set <code>cvPath</code> in <code>src/site.json</code>.
+          </Placeholder>
+        )}
+      </div>
+      {site.photo ? (
+        <img class="photo" src={url(site.photo)} alt={`Photo of ${site.name}`} width="320" height="320" />
+      ) : (
+        <Placeholder label="Photo">Optional: add a square photo to <code>public/</code> and set <code>photo</code> in <code>src/site.json</code>.</Placeholder>
+      )}
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <Contact />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+  @media (min-width: 52rem) {
+    .about {
+      grid-template-columns: minmax(0, 1fr) 18rem;
+    }
+  }
+  .about .prose {
+    margin-block: 1.5rem;
+  }
+  .photo {
+    width: 100%;
+    max-width: 18rem;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+  }
+</style>

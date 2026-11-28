@@ -1,0 +1,16 @@
+---
+import MediaImage from './MediaImage.astro';
+import MediaVideo from './MediaVideo.astro';
+import MediaModel from './MediaModel.astro';
+
+interface Props {
+  item: any;
+  eager?: boolean;
+}
+const { item, eager = false } = Astro.props;
+---
+{item.type === 'image' && <MediaImage src={item.src} alt={item.alt} caption={item.caption} eager={eager} />}
+{item.type === 'video' && (
+  <MediaVideo src={item.src} poster={item.poster} alt={item.alt} caption={item.caption} loop={item.loop} />
+)}
+{item.type === 'model' && <MediaModel src={item.src} poster={item.poster} alt={item.alt} caption={item.caption} />}

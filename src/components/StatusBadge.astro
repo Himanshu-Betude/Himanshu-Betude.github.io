@@ -1,0 +1,28 @@
+---
+// Small "Draft" / "Placeholder" label, shown in the local preview only.
+import { isPreview } from '../lib/site';
+
+interface Props {
+  status: 'published' | 'draft' | 'placeholder';
+}
+const { status } = Astro.props;
+---
+{isPreview && status !== 'published' && (
+  <span class="badge" data-placeholder>{status}</span>
+)}
+
+<style>
+  .badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.1rem 0.45rem;
+    border-radius: 4px;
+    background: var(--warn-bg);
+    color: var(--warn-text);
+    border: 1px solid var(--warn-line);
+    vertical-align: middle;
+  }
+</style>

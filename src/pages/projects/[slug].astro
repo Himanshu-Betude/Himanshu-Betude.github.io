@@ -1,0 +1,200 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MediaImage from '../../components/MediaImage.astro';
+import MediaGallery from '../../components/MediaGallery.astro';
+import MediaSlots from '../../components/MediaSlots.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import Contact from '../../components/Contact.astro';
+import { render } from 'astro:content';
+import { getProjects, getLog, url, formatDate, isoDate } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const projects = await getProjects(true);
+  const listed = projects.filter((p) => p.data.status !== 'placeholder');
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      prev: listed[listed.indexOf(project) - 1] ?? null,
+      next: listed.indexOf(project) >= 0 ? listed[listed.indexOf(project) + 1] ?? null : null,
+    },
+  }));
+}
+
+const { project, prev, next } = Astro.props;
+const { title, summary, period, role, tools, tags, cover, media, links, status, stage, highlights } = project.data;
+const { Content, headings } = await render(project);
+const outline = headings.filter((h) => h.depth === 2);
+const updates = (await getLog()).filter((e) => e.data.project === project.id);
+---
+<BaseLayout title={title} description={summary} image={cover?.src.src}>
+  <article class="section">
+    <div class="container">
+      <a class="section-link back-link" href={url('/projects/')}>All projects</a>
+      <div class:list={['project-hero', { 'with-cover': cover }]}>
+      <div class="hero-copy">
+        <p class="meta">{period} <StatusBadge status={status} /></p>
+        <h1>{title}</h1>
+        {stage && <p class="stage">{stage}</p>}
+        <p class="summary">{summary}</p>
+        <div class="hero-actions">
+          {media.some((m) => m.kind === 'simulation') && <a class="button primary" href="#media-simulation">Watch the simulation</a>}
+          <a class="button" href="#problem">Read the case study</a>
+        </div>
+      </div>
+      {cover && (
+        <div class="cover">
+          <MediaImage src={cover.src} alt={cover.alt} eager />
+        </div>
+      )}
+      </div>
+      {(role || tools.length > 0) && (
+        <dl class="facts">
+          {role && (
+            <div>
+              <dt class="meta">My role</dt>
+              <dd>{role}</dd>
+            </div>
+          )}
+          {tools.length > 0 && (
+            <div>
+              <dt class="meta">Tools</dt>
+              <dd>
+                <ul class="chips">{tools.map((t) => <li>{t}</li>)}</ul>
+              </dd>
+            </div>
+          )}
+        </dl>
+      )}
+
+      {highlights.length > 0 && (
+        <dl class="highlights" aria-label="Project overview">
+          {highlights.map((item) => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
+        </dl>
+      )}
+      {media.length > 0 ? <MediaGallery media={media} /> : status === 'placeholder' && <MediaSlots />}
+
+      <div class="case-body">
+        {outline.length > 0 && (
+          <aside class="outline">
+            <nav aria-label="Case study sections">
+              <p class="meta">Inside the project</p>
+              <ul>{outline.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+            </nav>
+          </aside>
+        )}
+        <div class="prose body">
+          <Content />
+        </div>
+      </div>
+
+      {links.length > 0 && (
+        <section class="links" aria-labelledby="links-heading">
+          <h2 id="links-heading">Links</h2>
+          <ul>
+            {links.map((l) => (
+              <li><a href={l.href} rel="noopener" target="_blank">{l.label}</a></li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {updates.length > 0 && (
+        <section class="links" aria-labelledby="updates-heading">
+          <h2 id="updates-heading">Build log updates</h2>
+          <ul>
+            {updates.map((u) => (
+              <li>
+                <time class="meta" datetime={isoDate(u.data.date)}>{formatDate(u.data.date)}</time>{' '}
+                <a href={url(`/log/#${u.id}`)}>{u.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {tags.length > 0 && <ul class="chips tags" aria-label="Tags">{tags.map((t) => <li>{t}</li>)}</ul>}
+
+      {(prev || next) && (
+        <nav class="pager" aria-label="More projects">
+          {prev ? <a class="section-link" href={url(`/projects/${prev.id}/`)}>{prev.data.title}</a> : <span />}
+          {next && <a class="section-link" href={url(`/projects/${next.id}/`)}>{next.data.title}</a>}
+        </nav>
+      )}
+    </div>
+  </article>
+
+  <section class="section">
+    <div class="container">
+      <Contact heading="Questions about this project?" />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .back-link { margin-bottom: 1.25rem; }
+  .project-hero { display: grid; gap: 2rem; align-items: center; }
+  .stage { color: var(--accent); font-weight: 600; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .highlights {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-block: 1px solid var(--line);
+    margin: 2rem 0 0;
+  }
+  .highlights div { display: flex; flex-direction: column-reverse; padding: 1.25rem 0.75rem; gap: 0.25rem; }
+  .highlights div + div { border-left: 1px solid var(--line); }
+  .highlights dt { color: var(--muted); font-size: 0.9rem; }
+  .highlights dd { margin: 0; font-size: 2rem; font-weight: 650; line-height: 1.15; }
+  .case-body { display: grid; gap: 1.5rem; border-top: 1px solid var(--line); margin-top: 3.5rem; padding-top: 2rem; }
+  .outline ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1rem; }
+  .outline a { min-height: 44px; display: flex; align-items: center; }
+  .outline .meta { margin-bottom: 0.5rem; }
+  .summary {
+    font-size: 1.15rem;
+    color: var(--muted);
+    max-width: var(--prose);
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.5rem;
+    margin: 1.5rem 0;
+  }
+  .facts dd {
+    margin: 0.25rem 0 0;
+  }
+  .cover {
+    min-width: 0;
+  }
+  .cover :global(figure) { margin: 0; }
+  .cover :global(img) { border-radius: var(--radius); width: 100%; }
+  .body {
+    min-width: 0;
+  }
+  .body :global(h2:first-child) { margin-top: 0; }
+  @media (min-width: 60rem) {
+    .with-cover { grid-template-columns: 1fr 1.1fr; gap: 3rem; }
+    .case-body { grid-template-columns: 14rem minmax(0, 1fr); gap: 3rem; }
+    .outline nav { position: sticky; top: 2rem; }
+    .outline ul { display: block; }
+  }
+  .links {
+    margin-top: 2.5rem;
+  }
+  .links ul {
+    padding-left: 1.25rem;
+  }
+  .tags {
+    margin-top: 2rem;
+  }
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+</style>

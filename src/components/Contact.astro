@@ -1,0 +1,27 @@
+---
+// The only two contact options on the site: email and LinkedIn.
+import { site } from '../lib/site';
+
+interface Props {
+  heading?: string;
+}
+const { heading = 'Get in touch' } = Astro.props;
+---
+<section class="contact" aria-labelledby="contact-heading">
+  <h2 id="contact-heading">{heading}</h2>
+  <div class="actions">
+    <a class="button primary" href={`mailto:${site.email}`}>Email {site.email}</a>
+    <a class="button" href={site.linkedin} rel="noopener" target="_blank">LinkedIn</a>
+  </div>
+</section>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .actions .button {
+    overflow-wrap: anywhere;
+  }
+</style>

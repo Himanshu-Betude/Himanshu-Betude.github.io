@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectGrid from '../../components/ProjectGrid.astro';
+import Placeholder from '../../components/Placeholder.astro';
+import { getProjects, isPreview } from '../../lib/site';
+
+// /projects/ is only built when there is something to show: always in the local
+// preview, and in production only once a project is published. An empty page is
+// therefore never published or listed in the sitemap.
+// (Leaving "listing" undefined produces /projects/ itself.)
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return isPreview || projects.length > 0 ? [{ params: { listing: undefined } }] : [];
+}
+
+const projects = await getProjects();
+---
+<BaseLayout title="Projects" description="Engineering projects by Himanshu Betude.">
+  <section class="section">
+    <div class="container">
+      <h1>Projects</h1>
+      {projects.length > 0 ? (
+        <ProjectGrid projects={projects} />
+      ) : (
+        <Placeholder label="No projects yet">
+          Copy <code>src/content/projects/example-project</code> to a new folder to add one. See docs/CONTENT_GUIDE.md.
+        </Placeholder>
+      )}
+    </div>
+  </section>
+</BaseLayout>

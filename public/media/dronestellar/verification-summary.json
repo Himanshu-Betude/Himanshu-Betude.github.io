@@ -1,0 +1,73 @@
+{
+  "release": "1.6.0-browser",
+  "package_revision": "1.6.1-code-clean",
+  "scope": "Local Apple Silicon Mac; linux/arm64 image; real localhost HTTP/UDP and browser clicks. This exact version has not been independently tested on the second Mac.",
+  "clean_machine_tested": false,
+  "tests": [
+    {
+      "check": "core",
+      "tests": 20,
+      "exit_code": 0
+    },
+    {
+      "check": "parallel",
+      "tests": 20,
+      "exit_code": 0
+    },
+    {
+      "check": "landing",
+      "tests": 7,
+      "exit_code": 0
+    },
+    {
+      "check": "handover",
+      "tests": 7,
+      "exit_code": 0
+    },
+    {
+      "check": "traffic",
+      "tests": 4,
+      "exit_code": 0
+    },
+    {
+      "check": "api",
+      "tests": 13,
+      "exit_code": 0,
+      "evidence": "api_isolated.log",
+      "initial_attempt": "api.log: setup timeout"
+    },
+    {
+      "check": "weather",
+      "tests": 8,
+      "exit_code": 0
+    },
+    {
+      "check": "weather_api",
+      "tests": 1,
+      "exit_code": 0
+    },
+    {
+      "check": "timing",
+      "tests": null,
+      "exit_code": 0
+    }
+  ],
+  "total_passing_python_test_executions": 80,
+  "motion_checks": "PASS: interpolation, tray alignment, stale freeze, duplicate sample, run/site resets, reconnect after long gap",
+  "deployment_model": {
+    "first_liftoff_s": 12.25,
+    "first_wave_count": 36,
+    "all_45_liftoff_s": 79.75,
+    "conditions": "Initially ready documented fleet, clear weather, empty airspace, model seconds"
+  },
+  "limitations": [
+    "Weather presets are scenario inputs, not live observations or certified aircraft limits.",
+    "Weather gates departures; aerodynamic effects and adverse-weather recovery safety are not modelled.",
+    "Rendering uses a 1.2-second interpolation delay; C2 decisions use authoritative current state.",
+    "Approved video and report retain 1.5.0 baseline results; new controls and evidence are documented in README.",
+    "Initial bind-mounted HTTP suite timed out in setup; same source passed all 13 tests on container-local storage. Root cause of initial timeout not established.",
+    "Physical flight, radios, RTK, battery exchange and enclosure weatherproofing remain unvalidated."
+  ],
+  "source": "Dronestellar_Submission_1.6.1_Code/evidence/VERIFICATION.json",
+  "note": "Selected fields from the archived release record. These results were not re-run for the portfolio."
+}

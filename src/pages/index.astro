@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectGrid from '../components/ProjectGrid.astro';
+import Contact from '../components/Contact.astro';
+import Placeholder from '../components/Placeholder.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { site, url, getProjects, getLog, formatDate, isoDate } from '../lib/site';
+
+const projects = await getProjects();
+const featured = projects.filter((p) => p.data.featured);
+const shown = (featured.length > 0 ? featured : projects).slice(0, 3);
+const log = (await getLog()).slice(0, 3);
+---
+<BaseLayout>
+  <section class="section hero">
+    <div class="container">
+      <p class="eyebrow">{site.location}</p>
+      <h1>{site.name}</h1>
+      <p class="headline">{site.headline}</p>
+      {site.intro ? (
+        <p class="intro">{site.intro}</p>
+      ) : (
+        <Placeholder label="Intro">Add a one or two sentence intro in <code>src/site.json</code> → <code>intro</code>.</Placeholder>
+      )}
+      <div class="cta">
+        {projects.length > 0 && <a class="button primary" href={url('/projects/')}>See projects</a>}
+        <a class="button" href={`mailto:${site.email}`}>Email me</a>
+      </div>
+    </div>
+  </section>
+
+  {(shown.length > 0) && (
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Selected work</h2>
+          <a class="section-link" href={url('/projects/')}>All projects</a>
+        </div>
+        <ProjectGrid projects={shown} />
+      </div>
+    </section>
+  )}
+
+  {log.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Build log</h2>
+          <a class="section-link" href={url('/log/')}>All updates</a>
+        </div>
+        <ol class="log-list">
+          {log.map((entry) => (
+            <li>
+              <time class="meta" datetime={isoDate(entry.data.date)}>{formatDate(entry.data.date)}</time>
+              <a href={url(`/log/#${entry.id}`)}>{entry.data.title}</a>
+              <StatusBadge status={entry.data.status} />
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="container">
+      <Contact />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-top: clamp(3rem, 10vw, 6rem);
+  }
+  .headline {
+    font-size: clamp(1.1rem, 2.6vw, 1.35rem);
+    color: var(--muted);
+    max-width: 40rem;
+  }
+  .intro {
+    max-width: var(--prose);
+    font-size: 1.1rem;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .log-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .log-list li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .log-list time {
+    min-width: 7.5rem;
+  }
+</style>

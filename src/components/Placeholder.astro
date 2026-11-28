@@ -1,0 +1,16 @@
+---
+// Shows a dashed yellow note in the local preview only (npm run dev).
+// In a production build this component renders nothing at all.
+import { isPreview } from '../lib/site';
+
+interface Props {
+  label?: string;
+}
+const { label = 'Placeholder' } = Astro.props;
+---
+{isPreview && (
+  <div class="placeholder" data-placeholder>
+    <strong>{label}</strong>
+    <slot />
+  </div>
+)}

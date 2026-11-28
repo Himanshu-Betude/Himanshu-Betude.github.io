@@ -1,0 +1,82 @@
+---
+// Optional interactive 3D model (GLB). The 3D viewer library and the model file
+// are only downloaded after the visitor presses the button, so pages stay fast.
+import { url } from '../lib/site';
+
+interface Props {
+  src: string;
+  poster?: string;
+  alt: string;
+  caption?: string;
+}
+const { src, poster, alt, caption } = Astro.props;
+---
+<figure class="media">
+  <div class="frame model-frame">
+    <model-loader data-src={url(src)} data-alt={alt} data-poster={poster ? url(poster) : ''}>
+      {poster && <img src={url(poster)} alt={alt} loading="lazy" class="model-poster" />}
+      <button type="button" class="button primary model-load">Load interactive 3D model</button>
+    </model-loader>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>
+  class ModelLoader extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector<HTMLButtonElement>('.model-load');
+      button?.addEventListener('click', () => this.load(button), { once: true });
+    }
+
+    async load(button: HTMLButtonElement) {
+      button.disabled = true;
+      button.textContent = 'Loading 3D model…';
+      try {
+        await import('@google/model-viewer');
+        const viewer = document.createElement('model-viewer');
+        viewer.setAttribute('src', this.dataset.src ?? '');
+        viewer.setAttribute('alt', this.dataset.alt ?? '3D model');
+        if (this.dataset.poster) viewer.setAttribute('poster', this.dataset.poster);
+        viewer.setAttribute('camera-controls', '');
+        viewer.setAttribute('touch-action', 'pan-y');
+        viewer.setAttribute('shadow-intensity', '0.6');
+        viewer.setAttribute('exposure', '1');
+        viewer.setAttribute('interaction-prompt', 'auto');
+        this.replaceChildren(viewer);
+      } catch {
+        button.disabled = false;
+        button.textContent = 'Could not load the 3D model. Try again';
+        button.addEventListener('click', () => this.load(button), { once: true });
+      }
+    }
+  }
+  customElements.define('model-loader', ModelLoader);
+</script>
+
+<style>
+  .model-frame {
+    aspect-ratio: 4 / 3;
+  }
+  model-loader {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+  }
+  .model-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .model-load {
+    position: relative;
+  }
+  model-loader :global(model-viewer) {
+    width: 100%;
+    height: 100%;
+    background: var(--surface-2);
+  }
+</style>

@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../lib/site';
+---
+<BaseLayout title="Page not found" canonical={false}>
+  <section class="section">
+    <div class="container">
+      <h1>Page not found</h1>
+      <p class="muted">That page does not exist or has moved.</p>
+      <p><a class="button" href={url('/')}>Go to the homepage</a></p>
+    </div>
+  </section>
+</BaseLayout>

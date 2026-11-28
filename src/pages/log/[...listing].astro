@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MediaItem from '../../components/MediaItem.astro';
+import Placeholder from '../../components/Placeholder.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import { render } from 'astro:content';
+import { getLog, getProjects, url, formatDate, isoDate, isPreview } from '../../lib/site';
+
+// /log/ is only built when there is something to show: always in the local
+// preview, and in production only once an update is published. An empty page is
+// therefore never published or listed in the sitemap.
+// (Leaving "listing" undefined produces /log/ itself.)
+export async function getStaticPaths() {
+  const entries = await getLog();
+  return isPreview || entries.length > 0 ? [{ params: { listing: undefined } }] : [];
+}
+
+const entries = await getLog();
+const projects = await getProjects();
+const titles = new Map(projects.map((p) => [p.id, p.data.title]));
+const rendered = await Promise.all(entries.map(async (e) => ({ entry: e, ...(await render(e)) })));
+---
+<BaseLayout title="Build log" description="Dated progress updates from Himanshu Betude's engineering work.">
+  <section class="section">
+    <div class="container">
+      <h1>Build log</h1>
+      <p class="muted lead">Dated progress updates, newest first.</p>
+      {rendered.length === 0 && (
+        <Placeholder label="No updates yet">
+          Add a Markdown file to <code>src/content/log/</code>. See docs/CONTENT_GUIDE.md.
+        </Placeholder>
+      )}
+      <ol class="entries">
+        {rendered.map(({ entry, Content }) => (
+          <li id={entry.id} class="entry">
+            <header>
+              <time class="meta" datetime={isoDate(entry.data.date)}>{formatDate(entry.data.date)}</time>
+              <StatusBadge status={entry.data.status} />
+              <h2><a href={`#${entry.id}`}>{entry.data.title}</a></h2>
+              {entry.data.project && titles.has(entry.data.project) && (
+                <p class="meta">
+                  Project: <a href={url(`/projects/${entry.data.project}/`)}>{titles.get(entry.data.project)}</a>
+                </p>
+              )}
+            </header>
+            <div class="prose"><Content /></div>
+            {entry.data.media.length > 0 && (
+              <div class="entry-media">
+                {entry.data.media.map((m) => <MediaItem item={m} />)}
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lead {
+    margin-bottom: 2rem;
+  }
+  .entries {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .entry {
+    padding-block: 2rem;
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 1rem;
+  }
+  .entry h2 {
+    margin-top: 0.35rem;
+  }
+  .entry h2 a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .entry-media {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+    max-width: 48rem;
+  }
+</style>

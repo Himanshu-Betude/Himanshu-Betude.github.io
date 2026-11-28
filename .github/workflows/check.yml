@@ -1,0 +1,24 @@
+# Runs the same checks as `npm run check` on every push and pull request.
+# This only checks the site. It never publishes anything.
+name: Check site
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+        env:
+          PRIVATE_CHECKS: ${{ secrets.PRIVATE_CHECKS }}
