@@ -4,6 +4,7 @@
 //   - placeholders, drafts or demo media leaked into the build
 //   - any owner-defined blocked text appears (see "Private checks" below)
 //   - any contact option other than email and LinkedIn appears
+//   - any external script other than Umami visit counting is loaded
 //   - an image is missing its alt attribute
 //   - the build is marked "noindex"
 // It also prints a short size report so pages stay fast.
@@ -92,6 +93,15 @@ for (const file of files) {
   if (extname(file) === '.html') {
     if (/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(text))
       problems.push(`${rel}: is marked noindex in production.`);
+    // The only allowed third-party request is Umami visit counting.
+    for (const m of text.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)) {
+      if (/^(https?:)?\/\//i.test(m[1]) && m[1] !== 'https://cloud.umami.is/script.js')
+        problems.push(`${rel}: loads an external script "${m[1]}". Only Umami is allowed.`);
+    }
+    for (const m of text.matchAll(/<link\b[^>]*\bhref=["'](?:https?:)?\/\/([^"'/]+)[^>]*>/gi)) {
+      if (/rel=["'](?:stylesheet|preload|modulepreload|preconnect|dns-prefetch)["']/i.test(m[0]))
+        problems.push(`${rel}: loads an external resource from "${m[1]}". Everything is served from this site.`);
+    }
     for (const m of text.matchAll(/<img\b[^>]*>/gi)) {
       if (!/\salt=/.test(m[0])) problems.push(`${rel}: image without alt text: ${m[0].slice(0, 80)}…`);
     }

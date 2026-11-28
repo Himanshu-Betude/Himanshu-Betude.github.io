@@ -40,6 +40,16 @@ const [projects, log] = await Promise.all([getProjects(), getLog()]);
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
     {isPreview && <meta name="robots" content="noindex" />}
+    {/* Cookie-free visit counting (Umami). Production builds only; counts visits on hbetude.com only. */}
+    {!isPreview && site.umamiWebsiteId && (
+      <script
+        is:inline
+        defer
+        src="https://cloud.umami.is/script.js"
+        data-website-id={site.umamiWebsiteId}
+        data-domains="hbetude.com,www.hbetude.com"
+      ></script>
+    )}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
