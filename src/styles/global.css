@@ -1,13 +1,18 @@
 /* Design tokens. Change colours and spacing here, not in components. */
+/* Design tokens. Change colours and spacing here, not in components.
+   Look: technical drawing. Light mode is ink on drafting paper, dark mode is a blueprint. */
 :root {
-  --bg: #fbfbfa;
-  --surface: #ffffff;
-  --surface-2: #f1f2f0;
-  --text: #16181a;
-  --muted: #5b6168;
-  --line: #dfe1dd;
-  --accent: #1f5fbf;
-  --accent-soft: #e6eefb;
+  --bg: #f3f5f7;
+  --surface: #fbfcfd;
+  --surface-2: #e8ecf0;
+  --text: #0d1726;
+  --muted: #4f5d6e;
+  --line: #cdd5de;
+  --line-strong: #8d9bab;
+  --grid: rgba(13, 60, 120, 0.06);
+  --accent: #0b5cad;
+  --accent-soft: #dce9f7;
+  --on-accent: #ffffff;
   --warn-bg: #fff4d6;
   --warn-line: #e3b23c;
   --warn-text: #5c4300;
@@ -15,24 +20,28 @@
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
-  --radius: 10px;
+  --radius: 2px;
   --gutter: clamp(1rem, 4vw, 2rem);
-  --content: 72rem;
+  --content: 74rem;
   --prose: 42rem;
+  --grid-size: 28px;
 
   color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f1113;
-    --surface: #16191c;
-    --surface-2: #1d2125;
-    --text: #e8eaec;
-    --muted: #9aa1a8;
-    --line: #2a2f34;
-    --accent: #7aa7ff;
-    --accent-soft: #1a2740;
+    --bg: #0a1424;
+    --surface: #0f1c30;
+    --surface-2: #14243b;
+    --text: #e6eef8;
+    --muted: #93a4ba;
+    --line: #1f3350;
+    --line-strong: #3b5779;
+    --grid: rgba(120, 180, 255, 0.07);
+    --accent: #6cc4ff;
+    --accent-soft: #12304d;
+    --on-accent: #06111f;
     --warn-bg: #2b2410;
     --warn-line: #8a6d1f;
     --warn-text: #f1d48a;
@@ -52,7 +61,13 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  /* Faint drafting grid behind every page. */
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  background-position: center top;
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 1.0625rem;
@@ -86,13 +101,15 @@ a:hover {
 h1,
 h2,
 h3 {
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-weight: 700;
   margin: 0 0 0.5em;
 }
 
 h1 {
-  font-size: clamp(2rem, 6vw, 3rem);
+  font-size: clamp(2.4rem, 8vw, 4.5rem);
+  letter-spacing: -0.035em;
 }
 
 h2 {
@@ -173,6 +190,62 @@ p {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+/* "01 — Selected work" style headings. */
+.index {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.6rem;
+}
+
+/* Drawing-sheet frame with corner registration marks. */
+.frame {
+  position: relative;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+.frame::before,
+.frame::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--accent);
+  border-style: solid;
+  pointer-events: none;
+}
+.frame::before {
+  top: -5px;
+  left: -5px;
+  border-width: 2px 0 0 2px;
+}
+.frame::after {
+  bottom: -5px;
+  right: -5px;
+  border-width: 0 2px 2px 0;
+}
+/* Mono caption strip under a frame, like a drawing title block. */
+.title-block {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  border-top: 1px solid var(--line-strong);
+  padding: 0.55rem 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 .prose table {
   width: 100%;
@@ -201,10 +274,11 @@ p {
 
 .chips li {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
   padding: 0.2rem 0.55rem;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--muted);
 }
@@ -214,25 +288,30 @@ p {
   align-items: center;
   gap: 0.5rem;
   min-height: 44px;
-  padding: 0.6rem 1.1rem;
-  border-radius: 999px;
-  border: 1px solid var(--line);
+  padding: 0.6rem 1.15rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
   background: var(--surface);
   color: var(--text);
-  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
   font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, transform 0.15s;
 }
 
 .button:hover {
   border-color: var(--accent);
+  transform: translateY(-1px);
 }
 
 .button.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--bg);
+  color: var(--on-accent);
 }
 
 .skip-link {

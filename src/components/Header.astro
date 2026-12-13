@@ -17,7 +17,10 @@ const current = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$
 ---
 <header class="site-header">
   <div class="container bar">
-    <a class="brand" href={url('/')}>{site.name}</a>
+    <a class="brand" href={url('/')}>
+      <span class="mark" aria-hidden="true">{site.name.split(' ').map((w) => w[0]).join('')}</span>
+      <span>{site.name}</span>
+    </a>
     <nav aria-label="Main">
       <ul>
         {links.map((l) => (
@@ -32,8 +35,12 @@ const current = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$
 
 <style>
   .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
     border-bottom: 1px solid var(--line);
-    background: var(--bg);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
   }
   .bar {
     display: flex;
@@ -41,13 +48,28 @@ const current = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$
     align-items: center;
     justify-content: space-between;
     gap: 0.25rem 1.5rem;
-    padding-block: 0.75rem;
+    padding-block: 0.5rem;
   }
   .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 44px;
     font-weight: 700;
+    letter-spacing: -0.01em;
     color: var(--text);
     text-decoration: none;
-    padding-block: 0.5rem;
+  }
+  .mark {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
   }
   ul {
     display: flex;
@@ -58,21 +80,25 @@ const current = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$
     list-style: none;
   }
   nav a {
-    display: inline-block;
-    padding: 0.55rem 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 0.75rem;
     min-height: 44px;
-    border-radius: 8px;
     color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     text-decoration: none;
+    border-bottom: 2px solid transparent;
   }
   nav a:hover,
   nav a[aria-current='page'] {
     color: var(--text);
-    background: var(--surface-2);
+    border-bottom-color: var(--accent);
   }
   @media (max-width: 30rem) {
-    nav a {
-      padding-inline: 0.55rem;
-    }
+    .brand span:last-child { display: none; }
+    nav a { padding-inline: 0.55rem; }
   }
 </style>

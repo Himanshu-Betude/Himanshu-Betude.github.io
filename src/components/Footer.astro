@@ -8,6 +8,7 @@ const year = new Date().getFullYear();
     <ul class="links">
       <li><a href={`mailto:${site.email}`}>Email</a></li>
       <li><a href={site.linkedin} rel="noopener" target="_blank">LinkedIn</a></li>
+      {site.github && <li><a href={site.github} rel="noopener" target="_blank">GitHub</a></li>}
     </ul>
   </div>
 </footer>
@@ -27,6 +28,10 @@ const year = new Date().getFullYear();
   }
   .row p {
     margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
   .links {
     display: flex;
@@ -36,7 +41,12 @@ const year = new Date().getFullYear();
     padding: 0;
   }
   .links a {
-    display: inline-block;
-    padding-block: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 </style>

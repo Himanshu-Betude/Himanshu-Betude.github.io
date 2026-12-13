@@ -3,7 +3,7 @@
 // Run it with `npm run check` (which builds first). It fails loudly if:
 //   - placeholders, drafts or demo media leaked into the build
 //   - any owner-defined blocked text appears (see "Private checks" below)
-//   - any contact option other than email and LinkedIn appears
+//   - any contact option other than email, LinkedIn and GitHub appears
 //   - any external script other than Umami visit counting is loaded
 //   - an image is missing its alt attribute
 //   - the build is marked "noindex"
@@ -57,7 +57,7 @@ for (const file of await unusedAssets(dist)) {
   problems.push(`${relative(dist, file)}: unreferenced or local-only asset remains in the production build.`);
 }
 const textExt = new Set(['.html', '.xml', '.txt', '.json', '.webmanifest']);
-// Other contact or social services that must not appear (email and LinkedIn only).
+// Other contact or social services that must not appear (email, LinkedIn and GitHub only).
 const bannedContact =
   /(?:\/\/|\.|\b)(?:twitter\.com|x\.com|instagram\.com|facebook\.com|fb\.com|wa\.me|whatsapp\.com|t\.me|telegram\.me|calendly\.com|tiktok\.com|snapchat\.com|threads\.net)(?=[\/"'\s?#]|$)/gi;
 
@@ -77,7 +77,7 @@ for (const file of files) {
   if (lower.includes('example-project') || lower.includes('(template)'))
     problems.push(`${rel}: contains template content.`);
   for (const c of privateChecks) if (c.re.test(text)) problems.push(`${rel}: ${c.message}`);
-  if (/href=["']tel:/i.test(text)) problems.push(`${rel}: contains a phone link. Contact is email and LinkedIn only.`);
+  if (/href=["']tel:/i.test(text)) problems.push(`${rel}: contains a phone link. Contact is email, LinkedIn and GitHub only.`);
 
   for (const m of text.matchAll(/mailto:([^"'?\s>]+)/gi)) {
     if (m[1].toLowerCase() !== site.email.toLowerCase())
@@ -86,8 +86,11 @@ for (const file of files) {
   for (const m of text.matchAll(/https?:\/\/(?:[a-z]+\.)?linkedin\.com\/[^"'\s<>]*/gi)) {
     if (m[0] !== site.linkedin) problems.push(`${rel}: unexpected LinkedIn link "${m[0]}".`);
   }
+  for (const m of text.matchAll(/https?:\/\/(?:www\.)?github\.com\/[^"'\s<>]*/gi)) {
+    if (m[0] !== site.github) problems.push(`${rel}: unexpected GitHub link "${m[0]}".`);
+  }
   for (const m of text.matchAll(bannedContact)) {
-    problems.push(`${rel}: links to "${m[0].replace(/^[/.]+/, '')}". Contact is email and LinkedIn only.`);
+    problems.push(`${rel}: links to "${m[0].replace(/^[/.]+/, '')}". Contact is email, LinkedIn and GitHub only.`);
   }
 
   if (extname(file) === '.html') {

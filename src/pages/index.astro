@@ -4,28 +4,60 @@ import ProjectGrid from '../components/ProjectGrid.astro';
 import Contact from '../components/Contact.astro';
 import Placeholder from '../components/Placeholder.astro';
 import StatusBadge from '../components/StatusBadge.astro';
+import { Image } from 'astro:assets';
 import { site, url, getProjects, getLog, formatDate, isoDate } from '../lib/site';
 
 const projects = await getProjects();
 const featured = projects.filter((p) => p.data.featured);
 const shown = (featured.length > 0 ? featured : projects).slice(0, 3);
 const log = (await getLog()).slice(0, 3);
+// Hero figure: a different image from the lead project's card cover, so the page doesn't repeat it.
+const lead = shown.find((p) => p.data.cover);
+const heroImage =
+  lead?.data.media
+    .flatMap((m) => (m.type === 'image' ? [m] : []))
+    .find((m) => m.src.src !== lead.data.cover?.src.src) ?? lead?.data.cover;
+const tools = [...new Set(projects.flatMap((p) => p.data.tools))].slice(0, 6);
+let n = 0;
+const nextIndex = () => String(++n).padStart(2, '0');
 ---
 <BaseLayout>
   <section class="section hero">
-    <div class="container">
-      <p class="eyebrow">{site.location}</p>
-      <h1>{site.name}</h1>
-      <p class="headline">{site.headline}</p>
-      {site.intro ? (
-        <p class="intro">{site.intro}</p>
-      ) : (
-        <Placeholder label="Intro">Add a one or two sentence intro in <code>src/site.json</code> → <code>intro</code>.</Placeholder>
-      )}
-      <div class="cta">
-        {projects.length > 0 && <a class="button primary" href={url('/projects/')}>See projects</a>}
-        <a class="button" href={`mailto:${site.email}`}>Email me</a>
+    <div class:list={['container', 'hero-grid', { 'has-figure': lead }]}>
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>{site.location}</p>
+        <h1>{site.name}</h1>
+        <p class="headline">{site.headline}</p>
+        {site.intro ? (
+          <p class="intro">{site.intro}</p>
+        ) : (
+          <Placeholder label="Intro">Add a one or two sentence intro in <code>src/site.json</code> → <code>intro</code>.</Placeholder>
+        )}
+        <div class="cta">
+          {projects.length > 0 && <a class="button primary" href={url('/projects/')}>See projects</a>}
+          <a class="button" href={`mailto:${site.email}`}>Email me</a>
+        </div>
+        {tools.length > 0 && (
+          <ul class="toolbelt" aria-label="Tools used in my projects">
+            {tools.map((t) => <li>{t}</li>)}
+          </ul>
+        )}
       </div>
+      {lead && heroImage && (
+        <a class="hero-figure frame" href={url(`/projects/${lead.id}/`)}>
+          <Image
+            src={heroImage.src}
+            alt={heroImage.alt}
+            widths={[480, 800, 1200]}
+            sizes="(max-width: 60rem) 100vw, 55vw"
+            loading="eager"
+          />
+          <span class="title-block">
+            <span>Fig. 01 · {lead.data.title}</span>
+            <span>{lead.data.period}</span>
+          </span>
+        </a>
+      )}
     </div>
   </section>
 
@@ -33,7 +65,7 @@ const log = (await getLog()).slice(0, 3);
     <section class="section">
       <div class="container">
         <div class="section-head">
-          <h2>Selected work</h2>
+          <h2><span class="index">{nextIndex()} — Work</span>Selected work</h2>
           <a class="section-link" href={url('/projects/')}>All projects</a>
         </div>
         <ProjectGrid projects={shown} />
@@ -45,7 +77,7 @@ const log = (await getLog()).slice(0, 3);
     <section class="section">
       <div class="container">
         <div class="section-head">
-          <h2>Build log</h2>
+          <h2><span class="index">{nextIndex()} — Log</span>Build log</h2>
           <a class="section-link" href={url('/log/')}>All updates</a>
         </div>
         <ol class="log-list">
@@ -63,29 +95,88 @@ const log = (await getLog()).slice(0, 3);
 
   <section class="section">
     <div class="container">
-      <Contact />
+      <Contact index={nextIndex()} />
     </div>
   </section>
 </BaseLayout>
 
 <style>
   .hero {
-    padding-top: clamp(3rem, 10vw, 6rem);
+    padding-top: clamp(2.5rem, 8vw, 5.5rem);
+  }
+  .hero-grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  .hero-copy {
+    min-width: 0;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--line);
+    padding: 0.3rem 0.6rem;
+    background: var(--surface);
+  }
+  .dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    background: var(--accent);
+    border-radius: 50%;
   }
   .headline {
-    font-size: clamp(1.1rem, 2.6vw, 1.35rem);
+    font-size: clamp(1.1rem, 2.6vw, 1.4rem);
     color: var(--muted);
     max-width: 40rem;
   }
   .intro {
-    max-width: var(--prose);
+    max-width: 36rem;
     font-size: 1.1rem;
   }
   .cta {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
-    margin-top: 1.5rem;
+    margin-top: 1.75rem;
+  }
+  .toolbelt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin: 2rem 0 0;
+    padding: 1rem 0 0;
+    list-style: none;
+    border-top: 1px dashed var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .toolbelt li::before {
+    content: '+ ';
+    color: var(--accent);
+  }
+  .hero-figure {
+    display: block;
+    min-width: 0;
+    text-decoration: none;
+  }
+  .hero-figure :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .hero-figure:hover .title-block {
+    color: var(--accent);
+  }
+  @media (min-width: 60rem) {
+    .has-figure {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 4rem;
+    }
   }
   .log-list {
     list-style: none;

@@ -1,17 +1,20 @@
 ---
-// The only two contact options on the site: email and LinkedIn.
+// The only links on the site to reach the owner: email, LinkedIn and GitHub.
 import { site } from '../lib/site';
 
 interface Props {
   heading?: string;
+  /** Optional section number, e.g. "03", shown above the heading. */
+  index?: string;
 }
-const { heading = 'Get in touch' } = Astro.props;
+const { heading = 'Get in touch', index } = Astro.props;
 ---
 <section class="contact" aria-labelledby="contact-heading">
-  <h2 id="contact-heading">{heading}</h2>
+  <h2 id="contact-heading">{index && <span class="index">{index} — Contact</span>}{heading}</h2>
   <div class="actions">
     <a class="button primary" href={`mailto:${site.email}`}>Email {site.email}</a>
     <a class="button" href={site.linkedin} rel="noopener" target="_blank">LinkedIn</a>
+    {site.github && <a class="button" href={site.github} rel="noopener" target="_blank">GitHub</a>}
   </div>
 </section>
 
