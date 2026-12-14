@@ -63,7 +63,7 @@ Every company that wants to fly drones commercially has to go through all of thi
 
 **Bases near homes get refused, mostly over noise.**
 
-- **Ireland:** [Manna paused all deliveries, blaming planning](https://www.irishtimes.com/business/2026/06/19/manna-announces-strategic-pause-that-grounds-drone-deliveries-in-ireland/)
+- **Ireland:** [Manna paused all deliveries, blaming planning](https://www.irishtimes.com/business/2026/06/19/manna-announces-strategic-pause-that-grounds-drone-deliveries-in-ireland/) [and moved to US](https://techcrunch.com/2026/07/08/autonomous-drone-delivery-startup-manna-plots-major-u-s-expansion/)
 - **Darlington:** [Two-pad plan refused over noise. Flights halved](https://dronexl.co/2025/12/01/amazon-uk-drone-delivery-plans-cut-in-half)
 - **Kirkwood, Missouri:** [18-drone nest dropped. With concerns of noise and privacy](https://www.firstalert4.com/2026/10/16/kirkwood-rejects-delivery-drone-permit/)
 - **Fort Wright, Kentucky:** [Proposed: industrial zones only](https://linknky.com/news/2026/08/07/fort-wrights-proposed-drone-regulations-could-signal-wider-changes/)
