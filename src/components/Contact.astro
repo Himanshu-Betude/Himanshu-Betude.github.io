@@ -4,13 +4,14 @@ import { site } from '../lib/site';
 
 interface Props {
   heading?: string;
-  /** Optional section number, e.g. "03", shown above the heading. */
+  /** Optional label shown above the heading. */
   index?: string;
 }
-const { heading = 'Get in touch', index } = Astro.props;
+const { heading = 'Get in touch', index = 'Contact' } = Astro.props;
 ---
 <section class="contact" aria-labelledby="contact-heading">
-  <h2 id="contact-heading">{index && <span class="index">{index} — Contact</span>}{heading}</h2>
+  <span class="index">{index}</span>
+  <h2 id="contact-heading">{heading}</h2>
   <div class="actions">
     <a class="button primary" href={`mailto:${site.email}`}>Email {site.email}</a>
     <a class="button" href={site.linkedin} rel="noopener" target="_blank">LinkedIn</a>
@@ -19,6 +20,10 @@ const { heading = 'Get in touch', index } = Astro.props;
 </section>
 
 <style>
+  .contact h2 {
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    margin-bottom: 1.5rem;
+  }
   .actions {
     display: flex;
     flex-wrap: wrap;

@@ -78,6 +78,8 @@ const projects = defineCollection({
       cover: z.object({ src: image(), alt }).optional(),
       media: z.array(media({ image })).default([]),
       links: z.array(link).default([]),
+      // Optional live, in-browser simulation shown on the project page.
+      liveDemo: z.enum(['orbit']).optional(),
     }),
 });
 

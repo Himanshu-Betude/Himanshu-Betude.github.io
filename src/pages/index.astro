@@ -18,11 +18,9 @@ const heroImage =
     .flatMap((m) => (m.type === 'image' ? [m] : []))
     .find((m) => m.src.src !== lead.data.cover?.src.src) ?? lead?.data.cover;
 const tools = [...new Set(projects.flatMap((p) => p.data.tools))].slice(0, 6);
-let n = 0;
-const nextIndex = () => String(++n).padStart(2, '0');
 ---
 <BaseLayout>
-  <section class="section hero">
+  <section class="band hero">
     <div class:list={['container', 'hero-grid', { 'has-figure': lead }]}>
       <div class="hero-copy">
         <p class="eyebrow"><span class="dot" aria-hidden="true"></span>{site.location}</p>
@@ -34,11 +32,11 @@ const nextIndex = () => String(++n).padStart(2, '0');
           <Placeholder label="Intro">Add a one or two sentence intro in <code>src/site.json</code> → <code>intro</code>.</Placeholder>
         )}
         <div class="cta">
-          {projects.length > 0 && <a class="button primary" href={url('/projects/')}>See projects</a>}
+          {projects.length > 0 && <a class="button primary" href={url('/projects/')}>See projects <span aria-hidden="true">→</span></a>}
           <a class="button" href={`mailto:${site.email}`}>Email me</a>
         </div>
         {tools.length > 0 && (
-          <ul class="toolbelt" aria-label="Tools used in my projects">
+          <ul class="chips toolbelt" aria-label="Tools used in my projects">
             {tools.map((t) => <li>{t}</li>)}
           </ul>
         )}
@@ -52,21 +50,32 @@ const nextIndex = () => String(++n).padStart(2, '0');
             sizes="(max-width: 60rem) 100vw, 55vw"
             loading="eager"
           />
-          <span class="title-block">
-            <span>Fig. 01 · {lead.data.title}</span>
-            <span>{lead.data.period}</span>
+          <span class="hero-label">
+            <span class="eyebrow">Featured project</span>
+            <strong>{lead.data.title}</strong>
+            {lead.data.stage && <span class="muted">{lead.data.stage}</span>}
           </span>
         </a>
       )}
     </div>
+    {lead && lead.data.highlights.length > 0 && (
+      <div class="container hero-stats">
+        <dl class="stat-tiles" aria-label={`${lead.data.title} in numbers`}>
+          {lead.data.highlights.map((item) => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
+        </dl>
+      </div>
+    )}
   </section>
 
   {(shown.length > 0) && (
     <section class="section">
       <div class="container">
         <div class="section-head">
-          <h2><span class="index">{nextIndex()} — Work</span>Selected work</h2>
-          <a class="section-link" href={url('/projects/')}>All projects</a>
+          <div>
+            <span class="index">Work</span>
+            <h2>Selected projects</h2>
+          </div>
+          <a class="section-link" href={url('/projects/')}>All projects <span aria-hidden="true">→</span></a>
         </div>
         <ProjectGrid projects={shown} />
       </div>
@@ -77,8 +86,11 @@ const nextIndex = () => String(++n).padStart(2, '0');
     <section class="section">
       <div class="container">
         <div class="section-head">
-          <h2><span class="index">{nextIndex()} — Log</span>Build log</h2>
-          <a class="section-link" href={url('/log/')}>All updates</a>
+          <div>
+            <span class="index">Log</span>
+            <h2>Build log</h2>
+          </div>
+          <a class="section-link" href={url('/log/')}>All updates <span aria-hidden="true">→</span></a>
         </div>
         <ol class="log-list">
           {log.map((entry) => (
@@ -93,84 +105,98 @@ const nextIndex = () => String(++n).padStart(2, '0');
     </section>
   )}
 
-  <section class="section">
+  <section class="band section contact-band">
     <div class="container">
-      <Contact index={nextIndex()} />
+      <Contact />
     </div>
   </section>
 </BaseLayout>
 
 <style>
   .hero {
-    padding-top: clamp(2.5rem, 8vw, 5.5rem);
+    padding-block: clamp(3rem, 9vw, 6.5rem) clamp(2.5rem, 6vw, 4rem);
   }
   .hero-grid {
     display: grid;
-    gap: 2.5rem;
+    gap: 2.75rem;
     align-items: center;
   }
   .hero-copy {
     min-width: 0;
   }
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    border: 1px solid var(--line);
-    padding: 0.3rem 0.6rem;
-    background: var(--surface);
+  .hero h1 {
+    margin-bottom: 0.35em;
   }
   .dot {
-    width: 0.45rem;
-    height: 0.45rem;
-    background: var(--accent);
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--teal);
     border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(61, 214, 196, 0.18);
   }
   .headline {
-    font-size: clamp(1.1rem, 2.6vw, 1.4rem);
-    color: var(--muted);
+    font-size: clamp(1.15rem, 2.6vw, 1.5rem);
+    font-weight: 600;
+    color: var(--text);
     max-width: 40rem;
   }
   .intro {
     max-width: 36rem;
     font-size: 1.1rem;
+    color: var(--muted);
   }
   .cta {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
-    margin-top: 1.75rem;
+    margin-top: 2rem;
   }
   .toolbelt {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.25rem;
-    margin: 2rem 0 0;
-    padding: 1rem 0 0;
-    list-style: none;
-    border-top: 1px dashed var(--line-strong);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .toolbelt li::before {
-    content: '+ ';
-    color: var(--accent);
+    margin-top: 2rem;
   }
   .hero-figure {
     display: block;
     min-width: 0;
     text-decoration: none;
+    color: var(--text);
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+  .hero-figure:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent-fill);
   }
   .hero-figure :global(img) {
     width: 100%;
     aspect-ratio: 4 / 3;
     object-fit: cover;
   }
-  .hero-figure:hover .title-block {
-    color: var(--accent);
+  .hero-label {
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(10, 15, 28, 0.82);
+    backdrop-filter: blur(8px);
+  }
+  .hero-label .eyebrow {
+    margin: 0;
+    font-size: 0.7rem;
+  }
+  .hero-label strong {
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+  }
+  .hero-label .muted {
+    font-size: 0.88rem;
+  }
+  .hero-stats {
+    margin-top: clamp(2.5rem, 6vw, 3.5rem);
   }
   @media (min-width: 60rem) {
     .has-figure {
@@ -188,10 +214,13 @@ const nextIndex = () => String(++n).padStart(2, '0');
     flex-wrap: wrap;
     gap: 0.25rem 1rem;
     align-items: baseline;
-    padding-block: 0.75rem;
+    padding-block: 0.9rem;
     border-bottom: 1px solid var(--line);
   }
   .log-list time {
     min-width: 7.5rem;
+  }
+  .contact-band {
+    margin-top: 1rem;
   }
 </style>

@@ -39,8 +39,8 @@ const current = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$
     top: 0;
     z-index: 20;
     border-bottom: 1px solid var(--line);
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: blur(8px);
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    backdrop-filter: blur(12px);
   }
   .bar {
     display: flex;
@@ -48,7 +48,7 @@ const current = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$
     align-items: center;
     justify-content: space-between;
     gap: 0.25rem 1.5rem;
-    padding-block: 0.5rem;
+    padding-block: 0.6rem;
   }
   .brand {
     display: inline-flex;
@@ -63,13 +63,15 @@ const current = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$
   .mark {
     display: inline-grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border: 1.5px solid var(--accent);
-    color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.04em;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #ff7a1a, #ffb067);
+    color: #0a0f1c;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    box-shadow: 0 8px 20px -8px rgba(255, 122, 26, 0.7);
   }
   ul {
     display: flex;
@@ -82,20 +84,19 @@ const current = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$
   nav a {
     display: inline-flex;
     align-items: center;
-    padding: 0 0.75rem;
+    padding: 0 0.85rem;
     min-height: 44px;
+    border-radius: 999px;
     color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.92rem;
+    font-weight: 600;
     text-decoration: none;
-    border-bottom: 2px solid transparent;
+    transition: color 0.15s, background-color 0.15s;
   }
   nav a:hover,
   nav a[aria-current='page'] {
     color: var(--text);
-    border-bottom-color: var(--accent);
+    background: var(--surface-2);
   }
   @media (max-width: 30rem) {
     .brand span:last-child { display: none; }

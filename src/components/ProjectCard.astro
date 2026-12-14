@@ -30,13 +30,13 @@ const href = url(`/projects/${project.id}/`);
     <p class="meta">{period} <StatusBadge status={status} /></p>
     <h3><a href={href}>{title}</a></h3>
     {stage && <p class="stage">{stage}</p>}
-    <p class="muted">{summary}</p>
+    <p class="muted summary">{summary}</p>
     {tools.length > 0 && (
       <ul class="chips" aria-label="Tools">
         {tools.slice(0, 5).map((t) => <li>{t}</li>)}
       </ul>
     )}
-    <a class="case-link" href={href} aria-label={`Read the ${title} case study`}>Read case study <span aria-hidden="true">→</span></a>
+    <a class="case-link" href={href} aria-label={`Read more about ${title}`}>Read more <span aria-hidden="true">→</span></a>
   </div>
 </article>
 
@@ -44,10 +44,12 @@ const href = url(`/projects/${project.id}/`);
   .card {
     display: flex;
     flex-direction: column;
-    transition: border-color 0.15s;
+    transition: transform 0.25s ease, border-color 0.25s ease;
   }
-  .card:hover {
-    border-color: var(--accent);
+  .card:hover,
+  .card:focus-within {
+    transform: translateY(-4px);
+    border-color: var(--accent-fill);
   }
   .cover {
     display: block;
@@ -56,53 +58,32 @@ const href = url(`/projects/${project.id}/`);
     overflow: hidden;
   }
   .cover :global(img) {
-    transition: transform 0.4s ease;
-  }
-  .card:hover .cover :global(img) {
-    transform: scale(1.03);
-  }
-  .cover :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  .card:hover .cover :global(img) {
+    transform: scale(1.04);
   }
   .cover-empty {
     width: 100%;
     height: 100%;
-    background:
-      linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 24px 24px,
-      linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 24px 24px;
-    opacity: 0.6;
+    background: linear-gradient(135deg, var(--surface-2), var(--surface));
   }
   .body {
     display: flex;
     flex: 1;
     flex-direction: column;
-    padding: 1rem 1.1rem 1.2rem;
+    padding: 1.25rem 1.35rem 1.4rem;
   }
-  .stage {
-    color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    letter-spacing: 0.04em;
-    margin-bottom: 0.75rem;
+  .body .meta {
+    margin-bottom: 0.4rem;
+    min-height: 1.2em;
   }
-  .case-link {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 44px;
-    margin-top: auto;
-    padding-top: 1rem;
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    text-decoration: none;
-  }
-  .card:focus-within {
-    border-color: var(--accent);
+  .body h3 {
+    margin-bottom: 0.2rem;
+    font-size: clamp(1.5rem, 3vw, 2rem);
   }
   .body h3 a {
     display: flex;
@@ -111,18 +92,37 @@ const href = url(`/projects/${project.id}/`);
     color: var(--text);
     text-decoration: none;
   }
-  .body h3 { margin-bottom: 0.1rem; font-size: clamp(1.5rem, 3vw, 2rem); }
   .body h3 a:hover {
     color: var(--accent);
   }
-  .body .meta {
-    margin-bottom: 0.35rem;
-    min-height: 1.2em;
+  .stage {
+    display: inline-flex;
+    align-self: flex-start;
+    margin-bottom: 0.85rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(61, 214, 196, 0.12);
+    color: var(--teal);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .summary {
+    margin-bottom: 1rem;
+  }
+  .case-link {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    margin-top: auto;
+    padding-top: 1rem;
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-decoration: none;
   }
   @media (min-width: 48rem) {
-    .wide { display: grid; grid-template-columns: 1.15fr 1fr; }
-    .wide .cover { aspect-ratio: auto; height: 100%; min-height: 24rem; border-right: 1px solid var(--line-strong); }
-    .wide .cover :global(img) { object-fit: contain; }
-    .wide .body { padding: 2rem; justify-content: center; }
+    .wide { display: grid; grid-template-columns: 1.2fr 1fr; }
+    .wide .cover { aspect-ratio: auto; height: 100%; min-height: 24rem; }
+    .wide .body { padding: 2.25rem; justify-content: center; }
   }
 </style>
